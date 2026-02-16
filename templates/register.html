@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+    <h2>Register</h2>
+    
+    {% if error %}
+    <div class="flash-message flash-error">{{ error }}</div>
+    {% endif %}
+    
+    <form method="POST" id="registerForm" novalidate>
+        <div class="input-group">
+            <input 
+                type="text" 
+                name="username" 
+                id="username"
+                placeholder="Username" 
+                required
+                minlength="3"
+                maxlength="50"
+                pattern="[a-zA-Z0-9_-]+"
+                autocomplete="username">
+            <div class="error-message" id="username-error"></div>
+        </div>
+        
+        <div class="input-group">
+            <input 
+                type="password" 
+                name="password" 
+                id="password"
+                placeholder="Password" 
+                required
+                minlength="8"
+                autocomplete="new-password">
+            <div class="password-strength">
+                <div class="password-strength-bar" id="strength-bar"></div>
+            </div>
+            <div class="password-requirements">
+                <ul id="password-checks">
+                    <li id="check-length">At least 8 characters</li>
+                    <li id="check-uppercase">Contains uppercase letter</li>
+                    <li id="check-lowercase">Contains lowercase letter</li>
+                    <li id="check-number">Contains number</li>
+                </ul>
+            </div>
+            <div class="error-message" id="password-error"></div>
+        </div>
+        
+        <div class="input-group">
+            <input 
+                type="text" 
+                name="firstname" 
+                id="firstname"
+                placeholder="First Name" 
+                required
+                maxlength="50"
+                pattern="[a-zA-Z\s'-]+"
+                autocomplete="given-name">
+            <div class="error-message" id="firstname-error"></div>
+        </div>
+        
+        <div class="input-group">
+            <input 
+                type="text" 
+                name="lastname" 
+                id="lastname"
+                placeholder="Last Name" 
+                required
+                maxlength="50"
+                pattern="[a-zA-Z\s'-]+"
+                autocomplete="family-name">
+            <div class="error-message" id="lastname-error"></div>
+        </div>
+        
+        <div class="input-group">
+            <input 
+                type="email" 
+                name="email" 
+                id="email"
+                placeholder="Email" 
+                required
+                maxlength="100"
+                autocomplete="email">
+            <div class="error-message" id="email-error"></div>
+        </div>
+        
+        <div class="input-group">
+            <input 
+                type="text" 
+                name="address" 
+                id="address"
+                placeholder="Address" 
+                required
+                maxlength="200"
+                autocomplete="street-address">
+            <div class="error-message" id="address-error"></div>
+        </div>
+        
+        <button type="submit">Register</button>
+    </form>
+    <div class="link-container">
+        <a href="{{ url_for('login') }}">Already have an account? Login</a>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('registerForm');
+        const inputs = {
+            username: document.getElementById('username'),
+            password: document.getElementById('password'),
+            firstname: document.getElementById('firstname'),
+            lastname: document.getElementById('lastname'),
+            email: document.getElementById('email'),
+            address: document.getElementById('address')
+        };
+        
+        function checkPasswordStrength(password) {
+            let strength = 0;
+            const checks = {
+                length: password.length >= 8,
+                uppercase: /[A-Z]/.test(password),
+                lowercase: /[a-z]/.test(password),
+                number: /[0-9]/.test(password)
+            };
+            
+            document.getElementById('check-length').classList.toggle('met', checks.length);
+            document.getElementById('check-uppercase').classList.toggle('met', checks.uppercase);
+            document.getElementById('check-lowercase').classList.toggle('met', checks.lowercase);
+            document.getElementById('check-number').classList.toggle('met', checks.number);
+            
+            if (checks.length) strength++;
+            if (checks.uppercase) strength++;
+            if (checks.lowercase) strength++;
+            if (checks.number) strength++;
+            
+            const strengthBar = document.getElementById('strength-bar');
+            strengthBar.className = 'password-strength-bar';
+            
+            if (strength >= 4) {
+                strengthBar.classList.add('strong');
+            } else if (strength >= 3) {
+                strengthBar.classList.add('medium');
+            } else if (strength >= 1) {
+                strengthBar.classList.add('weak');
+            }
+            
+            return { strength, checks };
+        }
+        
+        function validateUsername() {
+            const username = inputs.username.value.trim();
+            const errorElement = document.getElementById('username-error');
+            
+            if (username === '') {
+                showError(inputs.username, errorElement, 'Username is required');
+                return false;
+            }
+            
+            if (username.length < 3) {
+                showError(inputs.username, errorElement, 'Username must be at least 3 characters');
+                return false;
+            }
+            
+            if (username.length > 50) {
+                showError(inputs.username, errorElement, 'Username must not exceed 50 characters');
+                return false;
+            }
+            
+            if (!/^[a-zA-Z0-9_-]+$/.test(username)) {
+                showError(inputs.username, errorElement, 'Username can only contain letters, numbers, hyphens, and underscores');
+                return false;
+            }
+            
+            showSuccess(inputs.username, errorElement);
+            return true;
+        }
+        
+        function validatePassword() {
+            const password = inputs.password.value;
+            const errorElement = document.getElementById('password-error');
+            
+            if (password === '') {
+                showError(inputs.password, errorElement, 'Password is required');
+                return false;
+            }
+            
+            const { checks } = checkPasswordStrength(password);
+            
+            if (!checks.length) {
+                showError(inputs.password, errorElement, 'Password must be at least 8 characters');
+                return false;
+            }
+            
+            if (!checks.uppercase) {
+                showError(inputs.password, errorElement, 'Password must contain at least one uppercase letter');
+                return false;
+            }
+            
+            if (!checks.lowercase) {
+                showError(inputs.password, errorElement, 'Password must contain at least one lowercase letter');
+                return false;
+            }
+            
+            if (!checks.number) {
+                showError(inputs.password, errorElement, 'Password must contain at least one number');
+                return false;
+            }
+            
+            showSuccess(inputs.password, errorElement);
+            return true;
+        }
+        
+        function validateName(input, errorElement, fieldName) {
+            const value = input.value.trim();
+            
+            if (value === '') {
+                showError(input, errorElement, `${fieldName} is required`);
+                return false;
+            }
+            
+            if (value.length > 50) {
+                showError(input, errorElement, `${fieldName} must not exceed 50 characters`);
+                return false;
+            }
+            
+            if (!/^[a-zA-Z\s'-]+$/.test(value)) {
+                showError(input, errorElement, `${fieldName} can only contain letters, spaces, hyphens, and apostrophes`);
+                return false;
+            }
+            
+            showSuccess(input, errorElement);
+            return true;
+        }
+        
+        function validateEmail() {
+            const email = inputs.email.value.trim();
+            const errorElement = document.getElementById('email-error');
+            
+            if (email === '') {
+                showError(inputs.email, errorElement, 'Email is required');
+                return false;
+            }
+            
+            if (email.length > 100) {
+                showError(inputs.email, errorElement, 'Email must not exceed 100 characters');
+                return false;
+            }
+            
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showError(inputs.email, errorElement, 'Please enter a valid email address');
+                return false;
+            }
+            
+            showSuccess(inputs.email, errorElement);
+            return true;
+        }
+        
+        function validateAddress() {
+            const address = inputs.address.value.trim();
+            const errorElement = document.getElementById('address-error');
+            
+            if (address === '') {
+                showError(inputs.address, errorElement, 'Address is required');
+                return false;
+            }
+            
+            if (address.length < 5) {
+                showError(inputs.address, errorElement, 'Address must be at least 5 characters');
+                return false;
+            }
+            
+            if (address.length > 200) {
+                showError(inputs.address, errorElement, 'Address must not exceed 200 characters');
+                return false;
+            }
+            
+            showSuccess(inputs.address, errorElement);
+            return true;
+        }
+        
+        function showError(input, errorElement, message) {
+            input.classList.add('error');
+            input.classList.remove('valid');
+            errorElement.textContent = message;
+            errorElement.classList.add('show');
+        }
+        
+        function showSuccess(input, errorElement) {
+            input.classList.remove('error');
+            input.classList.add('valid');
+            errorElement.textContent = '';
+            errorElement.classList.remove('show');
+        }
+        
+        inputs.username.addEventListener('blur', validateUsername);
+        inputs.password.addEventListener('input', function() {
+            checkPasswordStrength(this.value);
+            if (this.classList.contains('error')) {
+                validatePassword();
+            }
+        });
+        inputs.password.addEventListener('blur', validatePassword);
+        inputs.firstname.addEventListener('blur', () => validateName(inputs.firstname, document.getElementById('firstname-error'), 'First name'));
+        inputs.lastname.addEventListener('blur', () => validateName(inputs.lastname, document.getElementById('lastname-error'), 'Last name'));
+        inputs.email.addEventListener('blur', validateEmail);
+        inputs.address.addEventListener('blur', validateAddress);
+        
+        Object.keys(inputs).forEach(key => {
+            if (key !== 'password') {
+                inputs[key].addEventListener('input', function() {
+                    if (this.classList.contains('error')) {
+                        const validator = {
+                            'username': validateUsername,
+                            'firstname': () => validateName(inputs.firstname, document.getElementById('firstname-error'), 'First name'),
+                            'lastname': () => validateName(inputs.lastname, document.getElementById('lastname-error'), 'Last name'),
+                            'email': validateEmail,
+                            'address': validateAddress
+                        };
+                        if (validator[key]) validator[key]();
+                    }
+                });
+            }
+        });
+        
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const isUsernameValid = validateUsername();
+            const isPasswordValid = validatePassword();
+            const isFirstnameValid = validateName(inputs.firstname, document.getElementById('firstname-error'), 'First name');
+            const isLastnameValid = validateName(inputs.lastname, document.getElementById('lastname-error'), 'Last name');
+            const isEmailValid = validateEmail();
+            const isAddressValid = validateAddress();
+            
+            if (isUsernameValid && isPasswordValid && isFirstnameValid && 
+                isLastnameValid && isEmailValid && isAddressValid) {
+                inputs.username.value = inputs.username.value.trim();
+                inputs.firstname.value = inputs.firstname.value.trim();
+                inputs.lastname.value = inputs.lastname.value.trim();
+                inputs.email.value = inputs.email.value.trim();
+                inputs.address.value = inputs.address.value.trim();
+                
+                form.submit();
+            } else {
+                const firstError = form.querySelector('.error');
+                if (firstError) {
+                    firstError.focus();
+                }
+            }
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Profile - {{ user[1] }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+    <div class="profile-header">
+        <h2>User Profile</h2>
+        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+    </div>
+    
+    {% if success %}
+    <div class="flash-message flash-success">{{ success }}</div>
+    {% endif %}
+    
+    {% if error %}
+    <div class="flash-message flash-error">{{ error }}</div>
+    {% endif %}
+    
+    {% if user %}
+    <div class="profile-info">
+        <div class="profile-item">
+            <span class="profile-label">Username:</span>
+            <span class="profile-value">{{ user[1] }}</span>
+        </div>
+        <div class="profile-item">
+            <span class="profile-label">First Name:</span>
+            <span class="profile-value">{{ user[3] }}</span>
+        </div>
+        <div class="profile-item">
+            <span class="profile-label">Last Name:</span>
+            <span class="profile-value">{{ user[4] }}</span>
+        </div>
+        <div class="profile-item">
+            <span class="profile-label">Email:</span>
+            <span class="profile-value">{{ user[5] }}</span>
+        </div>
+        <div class="profile-item">
+            <span class="profile-label">Address:</span>
+            <span class="profile-value">{{ user[6] }}</span>
+        </div>
+    </div>
+    {% endif %}
+    
+    {% if word_count %}
+    <div class="file-info">
+        <p><strong>✓ Limerick Uploaded</strong></p>
+        <p>Word Count: {{ word_count }}</p>
+        <p>Filename: {{ filename }}</p>
+    </div>
+    <a href="{{ url_for('download', filename=filename) }}" class="btn btn-success">Download Uploaded File</a>
+    {% endif %}
+    
+    <div class="button-group">
+        <a href="{{ url_for('upload', username=user[1]) }}" class="btn btn-secondary">Upload Limerick.txt</a>
+    </div>
+</div>
+</body>
+</html>

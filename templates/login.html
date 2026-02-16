@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+    <h2>Login</h2>
+    
+    {% if error %}
+    <div class="flash-message flash-error">{{ error }}</div>
+    {% endif %}
+    
+    {% if success %}
+    <div class="flash-message flash-success">{{ success }}</div>
+    {% endif %}
+    
+    <form method="POST" id="loginForm" novalidate>
+        <div class="input-group">
+            <input 
+                type="text" 
+                name="username" 
+                id="username"
+                placeholder="Username" 
+                required
+                minlength="3"
+                maxlength="50"
+                pattern="[a-zA-Z0-9_-]+"
+                autocomplete="username">
+            <div class="error-message" id="username-error"></div>
+        </div>
+        
+        <div class="input-group">
+            <input 
+                type="password" 
+                name="password" 
+                id="password"
+                placeholder="Password" 
+                required
+                minlength="8"
+                autocomplete="current-password">
+            <div class="error-message" id="password-error"></div>
+        </div>
+        
+        <button type="submit">Login</button>
+    </form>
+    <div class="link-container">
+        <a href="{{ url_for('register') }}">Don't have an account? Register</a>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('loginForm');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        
+        function validateUsername() {
+            const username = usernameInput.value.trim();
+            const errorElement = document.getElementById('username-error');
+            
+            if (username === '') {
+                showError(usernameInput, errorElement, 'Username is required');
+                return false;
+            }
+            
+            if (username.length < 3) {
+                showError(usernameInput, errorElement, 'Username must be at least 3 characters');
+                return false;
+            }
+            
+            if (username.length > 50) {
+                showError(usernameInput, errorElement, 'Username must not exceed 50 characters');
+                return false;
+            }
+            
+            if (!/^[a-zA-Z0-9_-]+$/.test(username)) {
+                showError(usernameInput, errorElement, 'Username can only contain letters, numbers, hyphens, and underscores');
+                return false;
+            }
+            
+            showSuccess(usernameInput, errorElement);
+            return true;
+        }
+        
+        function validatePassword() {
+            const password = passwordInput.value;
+            const errorElement = document.getElementById('password-error');
+            
+            if (password === '') {
+                showError(passwordInput, errorElement, 'Password is required');
+                return false;
+            }
+            
+            if (password.length < 8) {
+                showError(passwordInput, errorElement, 'Password must be at least 8 characters');
+                return false;
+            }
+            
+            showSuccess(passwordInput, errorElement);
+            return true;
+        }
+        
+        function showError(input, errorElement, message) {
+            input.classList.add('error');
+            input.classList.remove('valid');
+            errorElement.textContent = message;
+            errorElement.classList.add('show');
+        }
+        
+        function showSuccess(input, errorElement) {
+            input.classList.remove('error');
+            input.classList.add('valid');
+            errorElement.textContent = '';
+            errorElement.classList.remove('show');
+        }
+        
+        usernameInput.addEventListener('blur', validateUsername);
+        passwordInput.addEventListener('blur', validatePassword);
+        
+        usernameInput.addEventListener('input', function() {
+            if (this.classList.contains('error')) {
+                validateUsername();
+            }
+        });
+        
+        passwordInput.addEventListener('input', function() {
+            if (this.classList.contains('error')) {
+                validatePassword();
+            }
+        });
+        
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const isUsernameValid = validateUsername();
+            const isPasswordValid = validatePassword();
+            
+            if (isUsernameValid && isPasswordValid) {
+                usernameInput.value = usernameInput.value.trim();
+                form.submit();
+            }
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Upload File</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+    <div class="profile-header">
+        <h2>Upload Limerick.txt</h2>
+        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+    </div>
+    
+    {% if error %}
+    <div class="flash-message flash-error">{{ error }}</div>
+    {% endif %}
+    
+    {% if success %}
+    <div class="flash-message flash-success">{{ success }}</div>
+    {% endif %}
+    
+    <form method="POST" enctype="multipart/form-data" id="uploadForm" novalidate>
+        <div class="input-group">
+            <input 
+                type="file" 
+                name="file" 
+                id="file"
+                accept=".txt,.pdf,.png,.jpg,.jpeg,.gif,.doc,.docx"
+                required>
+            <div class="error-message" id="file-error"></div>
+        </div>
+        
+        <div class="password-requirements" style="margin-bottom: 15px;">
+            <strong>Allowed file types:</strong>
+            <ul style="list-style: disc; padding-left: 20px;">
+                <li>Text files (.txt)</li>
+                <li>PDF documents (.pdf)</li>
+                <li>Images (.png, .jpg, .jpeg, .gif)</li>
+                <li>Word documents (.doc, .docx)</li>
+            </ul>
+            <p style="margin-top: 10px;"><strong>Maximum file size:</strong> 16 MB</p>
+        </div>
+        
+        <button type="submit">Upload File</button>
+    </form>
+    
+    <div class="link-container">
+        <a href="{{ url_for('profile', username=username) }}">← Back to Profile</a>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('uploadForm');
+        const fileInput = document.getElementById('file');
+        const errorElement = document.getElementById('file-error');
+        
+        const allowedExtensions = ['txt', 'pdf', 'png', 'jpg', 'jpeg', 'gif', 'doc', 'docx'];
+        const maxFileSize = 16 * 1024 * 1024; // 16 MB
+        
+        function validateFile() {
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showError('Please select a file to upload');
+                return false;
+            }
+            
+            // Check file extension
+            const fileName = file.name.toLowerCase();
+            const fileExtension = fileName.split('.').pop();
+            
+            if (!allowedExtensions.includes(fileExtension)) {
+                showError(`File type not allowed. Allowed types: ${allowedExtensions.join(', ')}`);
+                return false;
+            }
+            
+            // Check file size
+            if (file.size > maxFileSize) {
+                showError(`File size exceeds 16 MB. Your file is ${(file.size / (1024 * 1024)).toFixed(2)} MB`);
+                return false;
+            }
+            
+            // Check if file name is too long
+            if (fileName.length > 255) {
+                showError('Filename is too long (max 255 characters)');
+                return false;
+            }
+            
+            showSuccess();
+            return true;
+        }
+        
+        function showError(message) {
+            fileInput.classList.add('error');
+            fileInput.classList.remove('valid');
+            errorElement.textContent = message;
+            errorElement.classList.add('show');
+        }
+        
+        function showSuccess() {
+            fileInput.classList.remove('error');
+            fileInput.classList.add('valid');
+            errorElement.textContent = '';
+            errorElement.classList.remove('show');
+        }
+        
+        fileInput.addEventListener('change', function() {
+            if (this.files.length > 0) {
+                validateFile();
+            }
+        });
+        
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (validateFile()) {
+                form.submit();
+            }
+        });
+    });
+</script>
+</body>
+</html>
